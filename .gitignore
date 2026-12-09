@@ -7,3 +7,5 @@ supabase/.temp/
 # Mac / editor junk
 .DS_Store
 .vscode/
+
+.vercel
