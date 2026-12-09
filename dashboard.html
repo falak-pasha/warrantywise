@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – WarrantyWise</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="app-page">
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <!-- Hamburger button: only visible on mobile, opens the sidebar -->
+    <button id="menu-btn" class="icon-btn menu-btn" aria-label="Open categories menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+
+    <div class="logo">Warranty<span>Wise</span></div>
+
+    <div class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="search" type="search" placeholder="Search by name or brand" aria-label="Search products">
+    </div>
+
+    <div class="topbar-right">
+      <button id="add-btn" class="btn btn-coral">+ Add Product</button>
+
+      <!-- Bell: the red number = products expiring within 30 days -->
+      <button id="bell-btn" class="icon-btn bell-btn" aria-label="Products expiring soon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span id="bell-count" class="bell-count hidden">0</span>
+      </button>
+
+      <span id="user-email" class="user-email"></span>
+      <button id="logout-btn" class="btn btn-ghost">Log out</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ================= SIDEBAR (categories) ================= -->
+    <aside id="sidebar" class="sidebar">
+      <p class="sidebar-title">Categories</p>
+      <!-- Buttons are created by dashboard.js from the CATEGORIES list -->
+      <nav id="category-nav" class="category-nav"></nav>
+    </aside>
+    <!-- Dark layer behind the sidebar on mobile; clicking it closes the menu -->
+    <div id="overlay" class="overlay"></div>
+
+    <!-- ================= MAIN AREA ================= -->
+    <main class="main">
+
+      <!-- Warning banner: shown when something expires within 30 days -->
+      <div id="alert-banner" class="banner hidden" role="alert">
+        <span id="banner-text"></span>
+        <button id="banner-close" class="banner-close" aria-label="Hide warning">×</button>
+      </div>
+
+      <!-- Three summary cards -->
+      <section class="summary">
+        <!-- (a) progress ring -->
+        <div class="card ring-card">
+          <svg class="ring" width="120" height="120" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle id="ring-value" class="ring-value" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="ring-text">
+            <strong id="ring-percent">0%</strong>
+            <span>under warranty</span>
+          </div>
+        </div>
+
+        <!-- (b) the 2 products that expire soonest -->
+        <div class="card">
+          <h3 class="card-title">⚠️ Pay attention</h3>
+          <div id="attention-list" class="attention-list"></div>
+        </div>
+
+        <!-- (c) counts. Click a count to filter the list -->
+        <div class="card">
+          <h3 class="card-title">Warranty status</h3>
+          <div class="counts">
+            <button class="count-box active" data-status="active">
+              <strong id="count-active">0</strong><span>Active</span>
+            </button>
+            <button class="count-box expiring" data-status="expiring">
+              <strong id="count-expiring">0</strong><span>Expiring soon</span>
+            </button>
+            <button class="count-box expired" data-status="expired">
+              <strong id="count-expired">0</strong><span>Expired</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Product list -->
+      <section class="card list-card" id="list-section">
+        <div class="list-header">
+          <h2 id="list-title">All products</h2>
+          <select id="status-filter" aria-label="Filter by status">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="expiring">Expiring soon</option>
+            <option value="expired">Expired</option>
+          </select>
+        </div>
+
+        <div class="row-head">
+          <span></span><span>Product</span><span>Expiry date</span><span>Status</span>
+        </div>
+        <div id="product-list"></div>
+
+        <!-- Empty state -->
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon">🧾</div>
+          <p id="empty-text">No products yet.</p>
+          <button id="empty-add-btn" class="btn btn-coral">+ Add your first product</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+  <!-- ================= DETAILS PANEL (slides in from the right) ================= -->
+  <aside id="details" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 id="d-name"></h2>
+        <span id="d-tag" class="tag"></span>
+      </div>
+      <button id="drawer-close" class="icon-btn close-btn" aria-label="Close details">×</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Product information (filled by JS) -->
+      <dl id="d-info" class="info-grid"></dl>
+
+      <!-- Alerts toggle -->
+      <div class="section alerts-row">
+        <div>
+          <strong>Email reminders</strong>
+          <p class="muted small">30, 7 and 1 day before expiry</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="d-alerts">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Receipt -->
+      <div class="section">
+        <h3>Receipt</h3>
+        <div id="d-receipt" class="receipt-box"></div>
+        <label class="btn btn-outline btn-small file-btn">
+          Upload / replace receipt
+          <input type="file" id="d-receipt-input" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" hidden>
+        </label>
+      </div>
+
+      <!-- Service records -->
+      <div class="section">
+        <h3>Service records</h3>
+        <ul id="d-services" class="service-list"></ul>
+        <p class="service-total">Total service cost: <strong id="d-service-total">0</strong></p>
+
+        <form id="service-form" class="service-form">
+          <div class="form-row">
+            <div>
+              <label for="s-date">Date *</label>
+              <input type="date" id="s-date" required>
+            </div>
+            <div>
+              <label for="s-cost">Cost</label>
+              <input type="number" id="s-cost" min="0" step="0.01" placeholder="0.00">
+            </div>
+          </div>
+          <label for="s-issue">Issue *</label>
+          <input type="text" id="s-issue" required maxlength="120" placeholder="e.g. Screen replaced">
+          <label for="s-notes">Notes</label>
+          <textarea id="s-notes" rows="2" maxlength="500" placeholder="Optional"></textarea>
+          <p id="service-message" class="message"></p>
+          <button type="submit" class="btn btn-primary btn-small">Add service record</button>
+        </form>
+      </div>
+
+      <!-- Edit / delete -->
+      <div class="section drawer-actions">
+        <button id="d-edit" class="btn btn-outline">✏️ Edit</button>
+        <button id="d-delete" class="btn btn-danger">🗑 Delete</button>
+      </div>
+    </div>
+  </aside>
+
+
+  <!-- ================= ADD / EDIT PRODUCT MODAL ================= -->
+  <div id="product-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <form id="product-form" class="modal-box" novalidate>
+      <div class="modal-header">
+        <h2 id="modal-title">Add product</h2>
+        <button type="button" id="modal-close" class="icon-btn close-btn" aria-label="Close">×</button>
+      </div>
+
+      <label for="p-name">Product name *</label>
+      <input type="text" id="p-name" maxlength="100" placeholder="e.g. Galaxy S24">
+
+      <div class="form-row">
+        <div>
+          <label for="p-brand">Brand</label>
+          <input type="text" id="p-brand" maxlength="60" placeholder="e.g. Samsung">
+        </div>
+        <div>
+          <label for="p-category">Category *</label>
+          <select id="p-category"></select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label for="p-purchase">Purchase date *</label>
+          <input type="date" id="p-purchase">
+        </div>
+        <div>
+          <label for="p-warranty">Warranty (months) *</label>
+          <input type="number" id="p-warranty" min="0" max="240" step="1" placeholder="e.g. 12">
+        </div>
+      </div>
+
+      <!-- Calculated automatically – the user can't type here -->
+      <p class="expiry-preview">Expiry date: <strong id="p-expiry">—</strong></p>
+
+      <div class="form-row">
+        <div>
+          <label for="p-price">Price</label>
+          <input type="number" id="p-price" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div>
+          <label for="p-shop">Shop name</label>
+          <input type="text" id="p-shop" maxlength="80" placeholder="e.g. TechStore">
+        </div>
+      </div>
+
+      <label for="p-receipt">Receipt (image or PDF, max 5 MB)</label>
+      <input type="file" id="p-receipt" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf">
+
+      <p id="form-message" class="message"></p>
+
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn btn-outline">Cancel</button>
+        <button type="submit" id="save-btn" class="btn btn-coral">Save product</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Small pop-up message -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- Order matters: library → settings → helpers → Supabase calls → page logic -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

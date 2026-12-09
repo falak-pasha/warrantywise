@@ -1,0 +1,30 @@
+# =====================================================================
+# netlify.toml – settings Netlify reads when it publishes the site.
+# Our site is plain HTML/CSS/JS, so there is NO build step:
+# Netlify just puts the files online as they are.
+# =====================================================================
+
+[build]
+  publish = "."        # the website files are in the main folder
+
+# The SQL scripts and the Edge Function code are not part of the website.
+# (They contain no secrets, but there's no reason to serve them.)
+[[redirects]]
+  from = "/sql/*"
+  to = "/index.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/supabase/*"
+  to = "/index.html"
+  status = 404
+  force = true
+
+# Extra browser security settings for every page
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"                       # nobody can put our site inside their page
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

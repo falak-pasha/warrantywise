@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- This line makes the page fit mobile screens -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in – WarrantyWise</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+
+  <main class="auth-card">
+    <h1 class="logo">Warranty<span>Wise</span></h1>
+    <p class="subtitle">Keep every receipt and never miss a warranty again.</p>
+
+    <h2>Log in</h2>
+
+    <!-- When the form is submitted, handleLogin() in auth.js runs -->
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input type="email" id="email" required placeholder="you@example.com">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" required placeholder="Your password">
+
+      <button type="submit" class="btn btn-primary btn-full">Log in</button>
+    </form>
+
+    <!-- Success / error messages appear here -->
+    <p id="message" class="message"></p>
+
+    <p class="switch-link">New here? <a href="signup.html">Create an account</a></p>
+  </main>
+
+  <!-- 1. Supabase library  2. our connection settings  3. our login code -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    redirectIfLoggedIn(); // already logged in? go straight to dashboard
+    document.getElementById("login-form").addEventListener("submit", handleLogin);
+  </script>
+</body>
+</html>
